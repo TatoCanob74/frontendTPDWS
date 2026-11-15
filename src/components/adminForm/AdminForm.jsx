@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import PasswordSee from '../passwordSee/PasswordSee.jsx'
 import {
   maxBirthDateIso,
   minBirthDateIso,
@@ -97,9 +98,8 @@ export default function AdminForm({
         </div>
         <div className="field">
           <label className="field__label" htmlFor="passwordUser">Contraseña inicial</label>
-          <input
+          <PasswordSee
             className="input"
-            type="password"
             id="passwordUser"
             name="passwordUser"
             minLength={8}

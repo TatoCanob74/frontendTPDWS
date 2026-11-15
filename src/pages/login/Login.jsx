@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { resendCode } from '../../api/auth'
 import Turnstile from '../../components/turnstile/Turnstile.jsx'
+import PasswordSee from '../../components/passwordSee/PasswordSee.jsx'
 
 export default function Login() {
   const turnstileRef = useRef(null)
@@ -44,10 +45,8 @@ export default function Login() {
       if(err.response?.data?.code === 'EMAIL_NO_VERIFICADO'){
         setNeedsVerification(true);
       }
-      if(err.response?.data?.error === 'CAPTCHA NO VALIDADO'){
-        setTrunstileVer(null);
-        turnstileRef.current?.reset();
-      }
+      // El token de Turnstile se puede usar una sola vez: para reintentar hace falta uno nuevo
+      turnstileRef.current?.reset();
     } finally {
       setLoading(false)
     }
@@ -91,9 +90,8 @@ export default function Login() {
         </div>
         <div className="field">
           <label className="field__label" htmlFor="passwordUser">Contraseña</label>
-          <input
+          <PasswordSee
             className="input input--lg"
-            type="password"
             id="passwordUser"
             name="passwordUser"
             autoComplete="current-password"
@@ -135,7 +133,7 @@ export default function Login() {
 
         <div className="booking__foot">
           <span className="summary__label">¿No tenés cuenta? <Link to="/register">Registrate</Link></span>
-          <button className="btn btn--primary" type="submit" disabled={loading | !turnstileToken}>
+          <button className="btn btn--primary" type="submit" disabled={loading || !turnstileToken}>
             {loading ? 'Ingresando…' : 'Ingresar'}
           </button>
         </div>
