@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import PasswordSee from '../../components/passwordSee/PasswordSee.jsx'
+import Turnstile from '../../components/turnstile/Turnstile.jsx'
 import {
   MIN_AGE,
   maxBirthDateIso,
@@ -25,6 +27,8 @@ export default function Register() {
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
   const [dateError, setDateError] = useState(null)
+  const turnstileRef = useRef(null)
+  const [turnstileToken, setTurnstileToken] = useState(null)
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -45,12 +49,17 @@ export default function Register() {
       return
     }
 
+    if (!turnstileToken) return
+
     setLoading(true)
+    setTurnstileToken(null)
     try {
-      await register({ ...form, dateUser: toBackendDate(form.dateUser), typeUser: 'CLIENTE' })
+      await register({ ...form, dateUser: toBackendDate(form.dateUser), typeUser: 'CLIENTE', turnstileToken })
       navigate('/verifyemail', { replace : true ,state: { emailUser: form.emailUser } })
     } catch (err) {
       setError(err.response?.data?.error || 'No pudimos crear tu cuenta. Intentá de nuevo.')
+      // El token de Turnstile se puede usar una sola vez: para reintentar hace falta uno nuevo
+      turnstileRef.current?.reset()
     } finally {
       setLoading(false)
     }
@@ -110,9 +119,8 @@ export default function Register() {
 
         <div className="field">
           <label className="field__label" htmlFor="passwordUser">Contraseña</label>
-          <input
+          <PasswordSee
             className="input"
-            type="password"
             id="passwordUser"
             name="passwordUser"
             autoComplete="new-password"
@@ -124,11 +132,19 @@ export default function Register() {
           <p className="hint">Mínimo 8 caracteres.</p>
         </div>
 
+        <Turnstile
+          ref={turnstileRef}
+          action="register"
+          onVerify={setTurnstileToken}
+          onExpire={() => setTurnstileToken(null)}
+          onError={() => setTurnstileToken(null)}
+        />
+
         {error && <div className="alert alert--error" role="alert">{error}</div>}
 
         <div className="booking__foot">
           <span className="summary__label">¿Ya tenés cuenta? <Link to="/login">Ingresá</Link></span>
-          <button className="btn btn--primary" type="submit" disabled={loading}>
+          <button className="btn btn--primary" type="submit" disabled={loading || !turnstileToken}>
             {loading ? 'Creando cuenta…' : 'Crear cuenta'}
           </button>
         </div>

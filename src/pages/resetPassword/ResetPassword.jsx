@@ -1,4 +1,5 @@
 import CodeInput from '../../components/codeInput/codeInput.jsx';
+import PasswordSee from '../../components/passwordSee/PasswordSee.jsx';
 import { useState } from 'react';
 import { useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { resetPassword, forgotPassword } from '../../api/auth';
@@ -87,8 +88,7 @@ export default function ResetPassword() {
 
         <div className="field">
           <label className="field__label" htmlFor="newPassword">Nueva contraseña</label>
-          <input
-            type="password"
+          <PasswordSee
             id="newPassword"
             autoComplete="new-password"
             className="input input--lg"
@@ -100,8 +100,7 @@ export default function ResetPassword() {
 
         <div className="field">
           <label className="field__label" htmlFor="confirmPassword">Confirmar contraseña</label>
-          <input
-            type="password"
+          <PasswordSee
             id="confirmPassword"
             autoComplete="new-password"
             className="input input--lg"
