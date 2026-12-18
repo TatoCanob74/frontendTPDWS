@@ -6,7 +6,7 @@ export default function Canchas() {
       <div className="section-head">
         <span className="eyebrow">Disponibilidad</span>
         <h2>Consultá y reservá</h2>
-        <p>Elegí deporte, sede, fecha y horario. Te confirmamos al instante.</p>
+        <p>Elegí deporte, sede, complejo, fecha y horario. Te confirmamos al instante.</p>
       </div>
       <BookingForm />
     </section>

@@ -11,8 +11,8 @@ const SPORTS = [
     sport: 'futbol',
     icon: '⚽',
     name: 'Fútbol',
-    desc: 'Canchas de fútbol 5 y 7 con césped sintético de última generación.',
-    feats: ['Césped sintético FIFA Quality', 'Iluminación LED nocturna']
+    desc: 'Canchas de fútbol 5, 7 y 11 con césped natural y sintético.',
+    feats: ['Césped natural y sintético', 'Iluminación LED nocturna']
   },
   {
     sport: 'tenis',
@@ -69,11 +69,11 @@ export default function Home() {
             <a className="btn btn--ghost" href="#deportes">Ver deportes</a>
           </div>
           <div className="hero__stats" data-reveal>
-            <div className="stat"><div className="stat__num">24</div><div className="stat__label">canchas disponibles</div></div>
+            <div className="stat"><div className="stat__num">24/7</div><div className="stat__label">Reservas online</div></div>
             <div className="stat__sep" aria-hidden="true" />
             <div className="stat"><div className="stat__num">7–23h</div><div className="stat__label">todos los días</div></div>
             <div className="stat__sep" aria-hidden="true" />
-            <div className="stat"><div className="stat__num">+5.000</div><div className="stat__label">reservas al mes</div></div>
+            <div className="stat"><div className="stat__num">100%</div><div className="stat__label">Gestión Digital</div></div>
           </div>
         </div>
       </section>
@@ -82,7 +82,7 @@ export default function Home() {
         <div className="section-head" data-reveal>
           <span className="eyebrow">Deportes</span>
           <h2>Elegí tu cancha</h2>
-          <p>Superficies profesionales, iluminación LED y vestuarios incluidos en todas las sedes.</p>
+          <p>Superficies profesionales, iluminación LED y excelentes condiciones de juego.</p>
         </div>
 
         <div className="cards">
