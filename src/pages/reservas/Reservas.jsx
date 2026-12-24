@@ -3,8 +3,15 @@ import { Link } from 'react-router-dom'
 import { getMyReserves, cancelReserve, createPaymentPreference, syncPayments } from '../../api/reserves'
 import ConfirmDialog from '../../components/confirmDialog/ConfirmDialog'
 import ReserveDetailDialog from '../../components/reserveDetailDialog/ReserveDetailDialog'
+import { useAuth } from '../../hooks/useAuth'
+import { ROLES } from '../../utils/roles'
+import ReserveFilters from './ReserveFilters'
+
+const EMPTY_FILTERS = { sport: '', complexId: '', from: '', to: '' }
 
 export default function Reservas() {
+  const { user } = useAuth()
+  const [filters, setFilters] = useState(EMPTY_FILTERS)
   const [reserves, setReserves] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -64,6 +71,20 @@ export default function Reservas() {
     }
   }
 
+  const showFilters = user?.typeUser === ROLES.CLIENTE && !loading && reserves.length > 0
+  const { sport, complexId, from, to } = filters
+  // Las fechas del turno y de los campos date usan el mismo formato YYYY-MM-DD.
+  const start = from || to
+  const end = to || from
+  const invalidRange = showFilters && start > end
+  const results = showFilters
+    ? reserves.filter(({ court, dateReserve }) =>
+        (!sport || court?.typeCourt === sport) &&
+        (!complexId || String(court?.complex?.idComplex) === complexId) &&
+        (!start || (dateReserve >= start && dateReserve <= end))
+      )
+    : reserves
+
   return (
     <section className="section shell">
       <div className="section-head">
@@ -83,9 +104,23 @@ export default function Reservas() {
         </div>
       )}
 
-      {!loading && reserves.length > 0 && (
+      {showFilters && (
+        <ReserveFilters
+          reserves={reserves}
+          filters={filters}
+          onChange={setFilters}
+          onClear={() => setFilters(EMPTY_FILTERS)}
+          invalidRange={invalidRange}
+        />
+      )}
+
+      {showFilters && !invalidRange && results.length === 0 && (
+        <p className="hint" role="status">No hay reservas que coincidan con los filtros.</p>
+      )}
+
+      {!loading && results.length > 0 && (
         <div className="reserve-list">
-          {reserves.map((r) => (
+          {results.map((r) => (
             <div className="reserve-card" key={r.idReserve}>
               <div>
                 <strong>{r.courtLabel ?? `Cancha #${r.idCourt}`}</strong> · {r.dateReserve}
