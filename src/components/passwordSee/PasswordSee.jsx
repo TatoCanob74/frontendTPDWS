@@ -1,56 +1,39 @@
 import { useState } from 'react'
 
-// Input de contraseña con un botón para mostrar u ocultar lo que se escribe.
-// Recibe las mismas props que un <input> (id, name, value, onChange, autoComplete...),
-// así reemplaza al input de type="password" sin cambiar nada más del formulario.
-
-function EyeIcon() {
+function EyeIcon({ visible }) {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /> 8a55d384ece021ccb375d38e8a30549e8f7e3ac7
-      <circle cx="12" cy="12" r="3" />
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      {visible ? (
+        <path d="M12 4C7 4 2.7 7.2 1 12c1.7 4.8 6 8 11 8s9.3-3.2 11-8C21.3 7.2 17 4 12 4Zm0 13a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+      ) : (
+        <path d="M2.7 1.3 1.3 2.7l4 4A13 13 0 0 0 1 12c1.7 4.8 6 8 11 8 2 0 3.8-.5 5.4-1.2l3.9 3.9 1.4-1.4ZM7.9 9.3l6.8 6.8a5 5 0 0 1-6.8-6.8ZM12 4c-1.6 0-3 .3-4.4.8l2.6 2.6a5 5 0 0 1 6.4 6.4l3.5 3.5A13 13 0 0 0 23 12C21.3 7.2 17 4 12 4Zm0 5 3 3a3 3 0 0 0-3-3Z" />
+      )}
     </svg>
   )
 }
 
-function EyeOffIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.4 3.3" />
-      <path d="M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6" />
-      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
-      <path d="M2 2l20 20" />
-    </svg>
-  )
-}
-
-export default function PasswordInput({ id, name, value, onChange, ...rest }) {
+export default function PasswordSee({ className = 'input', disabled, ...inputProps }) {
   const [visible, setVisible] = useState(false)
+  const label = visible ? 'Ocultar contraseña' : 'Mostrar contraseña'
 
   return (
     <div className="password-field">
       <input
-        className="input"
+        {...inputProps}
+        className={className}
+        disabled={disabled}
         type={visible ? 'text' : 'password'}
-        id={id}
-        name={name}
-        value={value}
-        onChange={onChange}
-        {...rest}
       />
       <button
         type="button"
         className="password-field__toggle"
-        onClick={() => setVisible((v) => !v)}
+        onClick={() => setVisible((current) => !current)}
         disabled={disabled}
-        aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-        aria-pressed={visible}
-        title={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+        aria-label={label}
+        title={label}
       >
-        {visible ? <EyeOffIcon /> : <EyeIcon />}
+        <EyeIcon visible={visible} />
       </button>
     </div>
-  );
-  
+  )
+}

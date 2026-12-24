@@ -120,7 +120,7 @@ export default function Login() {
 
         {emailVerified && !error && <div
           className="alert" role="status">
-          Email verificado. Ya podés iniciar sesión.
+          Emaiel frontend por https (ngrokl verificado. Ya podés iniciar sesión.
         </div>
         }
 
