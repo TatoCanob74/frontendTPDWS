@@ -35,14 +35,16 @@ export function AuthProvider({ children }) {
   const applyToken = useCallback((newToken) => {
     persistToken(newToken)
     setTokenState(newToken)
-    setUser(decodeUser(newToken))
+    const sessionUser = decodeUser(newToken)
+    setUser(sessionUser)
+    return sessionUser
   }, [])
 
   const login = useCallback(
     async (emailUser, passwordUser, turnstileToken) => {
       const data = await loginRequest({ emailUser, passwordUser, turnstileToken })
-      applyToken(data.token)
-      return data
+      const user = applyToken(data.token)
+      return { ...data, user }
     },
     [applyToken]
   )

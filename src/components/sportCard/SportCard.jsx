@@ -1,6 +1,10 @@
 import { Link } from 'react-router-dom'
+import { useAuth } from '../../hooks/useAuth'
+import { isAdminRole } from '../../utils/roles'
 
 export default function SportCard({ sport, icon, name, desc, feats, className = '' }) {
+  const { user } = useAuth()
+
   return (
     <article className={`card card--${sport} ${className}`} data-reveal>
       <div className="card__icon" aria-hidden="true">{icon}</div>
@@ -11,9 +15,11 @@ export default function SportCard({ sport, icon, name, desc, feats, className = 
           <li key={f}>{f}</li>
         ))}
       </ul>
-      <div className="card__foot">
-        <Link className="btn btn--sm card__cta" to={`/canchas?deporte=${sport}`}>Reservar</Link>
-      </div>
+      {!isAdminRole(user?.typeUser) && (
+        <div className="card__foot">
+          <Link className="btn btn--sm card__cta" to={`/canchas?deporte=${sport}`}>Reservar</Link>
+        </div>
+      )}
     </article>
   )
 }

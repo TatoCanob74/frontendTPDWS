@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import { isAdminRole } from '../../utils/roles'
 import { resendCode } from '../../api/auth'
 import Turnstile from '../../components/turnstile/Turnstile.jsx'
 import PasswordSee from '../../components/passwordSee/PasswordSee.jsx'
@@ -37,8 +38,10 @@ export default function Login() {
     setTrunstileVer(null)
 
     try {
-      await login(form.emailUser, form.passwordUser, turnstileToken)
-      const redirectTo = location.state?.from?.pathname || '/canchas'
+      const { user } = await login(form.emailUser, form.passwordUser, turnstileToken)
+      const redirectTo = isAdminRole(user?.typeUser)
+        ? '/admin'
+        : location.state?.from?.pathname || '/canchas'
       navigate(redirectTo, { replace: true })
     } catch (err) {
       setError(err.response?.data?.message || err.response?.data?.error || 'No pudimos iniciar sesión. Revisá tus datos.')

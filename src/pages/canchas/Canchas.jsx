@@ -1,6 +1,12 @@
+import { Navigate } from 'react-router-dom'
+import { useAuth } from '../../hooks/useAuth'
+import { isAdminRole } from '../../utils/roles'
 import BookingForm from '../../components/bookingForm/BookingForm'
 
 export default function Canchas() {
+  const { user } = useAuth()
+  if (isAdminRole(user?.typeUser)) return <Navigate to="/admin" replace />
+
   return (
     <section className="section shell">
       <div className="section-head">
