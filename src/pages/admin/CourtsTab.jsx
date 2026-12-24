@@ -6,14 +6,13 @@ import {
   toggleCourtState,
   deleteCourt
 } from '../../api/courts'
-import { getComplexes } from '../../api/complexes'
 import CourtForm from '../../components/courtForm/CourtForm'
 import ConfirmDialog from '../../components/confirmDialog/ConfirmDialog'
 
 // myComplex: el complejo del admin logueado; null cuando es el superadmin (ve todos)
 export default function CourtsTab({ myComplex = null }) {
   const [courts, setCourts] = useState([])
-  const [complexes, setComplexes] = useState([])
+  const readOnly = !myComplex
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [notice, setNotice] = useState(null)
@@ -33,16 +32,8 @@ export default function CourtsTab({ myComplex = null }) {
   }, [])
 
   useEffect(() => {
-    Promise.all([
-      loadCourts(),
-      // El admin no elige complejo, así que solo el superadmin necesita la lista
-      myComplex
-        ? Promise.resolve()
-        : getComplexes()
-            .then(setComplexes)
-            .catch(() => setComplexes([]))
-    ]).finally(() => setLoading(false))
-  }, [loadCourts, myComplex])
+    loadCourts().finally(() => setLoading(false))
+  }, [loadCourts])
 
   function messageFrom(err, fallback) {
     return err.response?.data?.error || err.response?.data?.message || fallback
@@ -98,12 +89,11 @@ export default function CourtsTab({ myComplex = null }) {
 
   if (loading) return <p className="hint">Cargando canchas…</p>
 
-  if (editing) {
+  if (!readOnly && editing) {
     return (
       <CourtForm
         key={editing === 'new' ? 'new' : editing.idCourt}
         court={editing === 'new' ? null : editing}
-        complexes={complexes}
         lockedComplex={myComplex}
         submitting={submitting}
         error={formError}
@@ -118,11 +108,13 @@ export default function CourtsTab({ myComplex = null }) {
 
   return (
     <>
-      <div className="admin-actions">
-        <button className="btn btn--primary" type="button" onClick={() => setEditing('new')}>
-          Nueva cancha
-        </button>
-      </div>
+      {!readOnly && (
+        <div className="admin-actions">
+          <button className="btn btn--primary" type="button" onClick={() => setEditing('new')}>
+            Nueva cancha
+          </button>
+        </div>
+      )}
 
       {notice && <div className="alert" role="status">{notice}</div>}
       {error && <div className="alert alert--error" role="alert">{error}</div>}
@@ -135,7 +127,7 @@ export default function CourtsTab({ myComplex = null }) {
             <thead>
               <tr>
                 <th>ID</th><th>Nombre</th><th>Deporte</th>{!myComplex && <th>Complejo</th>}<th>Sede</th><th>Precio</th>
-                <th>Capacidad</th><th>Estado</th><th>Acciones</th>
+                <th>Capacidad</th><th>Estado</th>{!readOnly && <th>Acciones</th>}
               </tr>
             </thead>
             <tbody>
@@ -153,26 +145,28 @@ export default function CourtsTab({ myComplex = null }) {
                       {court.stateCourt}
                     </span>
                   </td>
-                  <td>
-                    <div className="row-actions">
-                      <button className="btn btn--sm" type="button" onClick={() => setEditing(court)}>
-                        Editar
-                      </button>
-                      <button className="btn btn--sm" type="button" onClick={() => handleToggle(court)}>
-                        {court.isAvailable ? 'Deshabilitar' : 'Habilitar'}
-                      </button>
-                      <button
-                        className="btn btn--sm btn--danger"
-                        type="button"
-                        onClick={() => {
-                          setError(null)
-                          setConfirmingDelete(court)
-                        }}
-                      >
-                        Eliminar
-                      </button>
-                    </div>
-                  </td>
+                  {!readOnly && (
+                    <td>
+                      <div className="row-actions">
+                        <button className="btn btn--sm" type="button" onClick={() => setEditing(court)}>
+                          Editar
+                        </button>
+                        <button className="btn btn--sm" type="button" onClick={() => handleToggle(court)}>
+                          {court.isAvailable ? 'Deshabilitar' : 'Habilitar'}
+                        </button>
+                        <button
+                          className="btn btn--sm btn--danger"
+                          type="button"
+                          onClick={() => {
+                            setError(null)
+                            setConfirmingDelete(court)
+                          }}
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

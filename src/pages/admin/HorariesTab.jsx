@@ -5,7 +5,7 @@ import { DAYS, SHIFTS, findShift } from '../../models/horary'
 import HoraryForm from '../../components/horaryForm/HoraryForm'
 import ConfirmDialog from '../../components/confirmDialog/ConfirmDialog'
 
-export default function HorariesTab() {
+export default function HorariesTab({ readOnly }) {
   const [courts, setCourts] = useState([])
   const [courtsLoaded, setCourtsLoaded] = useState(false)
   const [filterCourt, setFilterCourt] = useState('')
@@ -112,7 +112,7 @@ export default function HorariesTab() {
     }
   }
 
-  if (editing) {
+  if (!readOnly && editing) {
     return (
       <HoraryForm
         key={editing === 'new' ? 'new' : editing.idHorary}
@@ -131,18 +131,20 @@ export default function HorariesTab() {
 
   return (
     <>
-      <div className="admin-actions">
-        <button
-          className="btn btn--primary"
-          type="button"
-          disabled={courts.length === 0}
-          onClick={() => setEditing('new')}
-        >
-          Nuevo horario
-        </button>
-      </div>
+      {!readOnly && (
+        <div className="admin-actions">
+          <button
+            className="btn btn--primary"
+            type="button"
+            disabled={courts.length === 0}
+            onClick={() => setEditing('new')}
+          >
+            Nuevo horario
+          </button>
+        </div>
+      )}
 
-      {courtsLoaded && courts.length === 0 && (
+      {!readOnly && courtsLoaded && courts.length === 0 && (
         <p className="hint">Cargá al menos una cancha antes de definir horarios.</p>
       )}
 
@@ -210,7 +212,7 @@ export default function HorariesTab() {
           <table className="data-table">
             <thead>
               <tr>
-                <th>ID</th><th>Cancha</th><th>Día</th><th>Horario</th><th>Acciones</th>
+                <th>ID</th><th>Cancha</th><th>Día</th><th>Horario</th>{!readOnly && <th>Acciones</th>}
               </tr>
             </thead>
             <tbody>
@@ -220,23 +222,25 @@ export default function HorariesTab() {
                   <td>{courtName(h.idCourt)}</td>
                   <td>{h.day}</td>
                   <td>{h.label}</td>
-                  <td>
-                    <div className="row-actions">
-                      <button className="btn btn--sm" type="button" onClick={() => setEditing(h)}>
-                        Editar
-                      </button>
-                      <button
-                        className="btn btn--sm btn--danger"
-                        type="button"
-                        onClick={() => {
-                          setActionError(null)
-                          setConfirmingDelete(h)
-                        }}
-                      >
-                        Eliminar
-                      </button>
-                    </div>
-                  </td>
+                  {!readOnly && (
+                    <td>
+                      <div className="row-actions">
+                        <button className="btn btn--sm" type="button" onClick={() => setEditing(h)}>
+                          Editar
+                        </button>
+                        <button
+                          className="btn btn--sm btn--danger"
+                          type="button"
+                          onClick={() => {
+                            setActionError(null)
+                            setConfirmingDelete(h)
+                          }}
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

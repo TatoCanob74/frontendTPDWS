@@ -492,7 +492,7 @@ export default function Admin() {
       <h2>{isSuperAdmin ? 'Administración' : myComplex?.nameComplex ?? 'Mi complejo'}</h2>
       <p>
         {isSuperAdmin
-          ? 'Gestioná complejos, administradores, canchas, horarios, localidades, servicios, usuarios y reservas de CanchaYa.'
+          ? 'Gestioná complejos, administradores, localidades, servicios, usuarios y reservas de CanchaYa. Consultá las canchas y los horarios.'
           : 'Gestioná las canchas, los horarios y las reservas de tu complejo.'}
       </p>
     </div>
@@ -534,7 +534,7 @@ export default function Admin() {
       {tab === 'admins' && <AdminsTab />}
       {tab === 'mi-complejo' && <MyComplexTab complex={myComplex} onUpdated={loadMyComplex} />}
       {tab === 'canchas' && <CourtsTab myComplex={isSuperAdmin ? null : myComplex} />}
-      {tab === 'horarios' && <HorariesTab />}
+      {tab === 'horarios' && <HorariesTab readOnly={isSuperAdmin} />}
       {tab === 'localidades' && <LocationsTab />}
       {tab === 'servicios' && <ServicesTab />}
       {tab === 'usuarios' && <UsersTab />}
